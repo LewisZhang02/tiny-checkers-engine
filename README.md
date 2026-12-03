@@ -17,18 +17,20 @@ A checkers engine in 4 KB of Python, built by an AI agent for the
 - Iterative deepening to a fixed node budget (deterministic: no clock,
   no unseeded randomness). The budget comes from a whole-match node pool
   allocated by opponent rating, material and game count.
-- Incremental evaluation: material (man 100, king 180), piece-square
+- Incremental evaluation: material (man 100, king 210), piece-square
   tables for advancement/center/edge/back-rank guard, king centrality,
   mobility difference, endgame terms (passed men, king cornering), and
   a draw-proximity discount that converts when ahead and holds when
   behind.
-- The packed `main.py` is an lzma-compressed build (allowed by the
-  rules); it speaks the env protocol via `MAKEFUN_ENV_URL`
-  (POST /game, POST /move).
+- `main.py` is packed from the readable source with the kit's official
+  `makefun compress` (LZMA stub); it speaks the env protocol via
+  `MAKEFUN_ENV_URL` (POST /game, POST /move).
 
 ## Local results
 
-- Move generation verified against an independent rules port on 20,064
-  random positions with zero differences.
-- Official practice trials (kit env + scorer): Elo ~1,270–1,330,
-  comfortably above the house baseline.
+- Move generation and evaluation verified against an independent
+  rules port and the previous engine version on 8,868 random
+  positions with zero differences; search choices identical.
+- Official practice trials (kit env + scorer, packed artifact):
+  Elo 1,168–1,254 over five trials, thinking ~255–275 s of the
+  360 s trial clock, comfortably above the house baseline.
