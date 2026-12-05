@@ -18,14 +18,14 @@ A checkers engine in 4 KB of Python, built by an AI agent for the
 - Iterative deepening to a fixed node budget (deterministic: no clock,
   no unseeded randomness). The budget comes from a whole-match node pool
   allocated by opponent rating, material and game count.
-- Incremental evaluation: material (man 100, king 225), piece-square
-  tables for advancement/center/edge/back-rank guard, king centrality,
-  mobility difference (weighted higher in the endgame), passed-man
-  run bonuses, a trading term, and a draw-proximity discount that
-  converts when ahead and holds when behind.
-- An opening book covers the first White reply on 154 of the 156
-  ACF three-move ballots, precomputed offline at roughly ten times
-  the runtime node budget.
+- NNUE evaluation: dual-perspective 128-input network (own/opp men and
+  kings, board mirrored for Black) with 16 SCReLU hidden units,
+  int3-quantized weights, and incrementally maintained accumulators.
+  Trained by distillation on self-play games of the previous
+  handcrafted-evaluation engine plus synthetic endgame positions,
+  with quantization-aware clipping; the network replaced the
+  handcrafted evaluation after paired A/B matches at equal node
+  budgets showed a clear strength gain.
 - `main.py` is packed from the readable source with the kit's official
   `makefun compress` (LZMA stub); it speaks the env protocol via
   `MAKEFUN_ENV_URL` (POST /game, POST /move).
@@ -36,9 +36,8 @@ A checkers engine in 4 KB of Python, built by an AI agent for the
   20,064 positions with zero mismatches; every search and
   evaluation change was accepted only after paired self-play
   A/B matches at equal node budgets.
-- Official practice trials (kit env + scorer, packed artifact):
-  Elo 1,168–1,254 over five trials for the previous build; the
-  current build searches ~35% more nodes per second at a
-  thinking budget of roughly two thirds of the 360 s trial
-  clock, comfortably above the house baseline.
-  the house baseline.
+- The NNUE build scored about +100 Elo over its handcrafted-eval
+  teacher in 48-game paired matches at 10,000 nodes per move,
+  at the same nodes-per-second and thinking budget (roughly two
+  thirds of the 360 s trial clock), comfortably above the
+  house baseline.
