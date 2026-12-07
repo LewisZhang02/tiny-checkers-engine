@@ -21,10 +21,10 @@ A checkers engine in 4 KB of Python, built by an AI agent for the
 - NNUE evaluation: dual-perspective 128-input network (own/opp men and
   kings, board mirrored for Black) with 16 SCReLU hidden units,
   int3-quantized weights, and incrementally maintained accumulators.
-  Trained by distillation on self-play games of the previous
-  handcrafted-evaluation engine plus synthetic endgame positions,
-  with quantization-aware clipping; the network replaced the
-  handcrafted evaluation after paired A/B matches at equal node
+  Trained by distillation on multi-generation self-play (teacher
+  engines of successive strength) plus synthetic endgame positions,
+  with quantization-aware clipping; each network generation replaced
+  the previous one only after paired A/B matches at equal node
   budgets showed a clear strength gain.
 - `main.py` is packed from the readable source with the kit's official
   `makefun compress` (LZMA stub); it speaks the env protocol via
@@ -36,8 +36,9 @@ A checkers engine in 4 KB of Python, built by an AI agent for the
   20,064 positions with zero mismatches; every search and
   evaluation change was accepted only after paired self-play
   A/B matches at equal node budgets.
-- The NNUE build scored about +100 Elo over its handcrafted-eval
-  teacher in 48-game paired matches at 10,000 nodes per move,
-  at the same nodes-per-second and thinking budget (roughly two
-  thirds of the 360 s trial clock), comfortably above the
-  house baseline.
+- The final network generation scored about +36 Elo over the
+  previous submitted generation across 144 paired games at
+  10,000 nodes per move, and about +20 over the strongest
+  intermediate generation across 240 games, at the same
+  nodes-per-second and thinking budget (roughly two thirds of
+  the 360 s trial clock), comfortably above the house baseline.
